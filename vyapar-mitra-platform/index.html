@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ವ್ಯಾಪಾರ ಮಿತ್ರ • Vyapar Mitra - Small Business Sales & Promotion Platform</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#fffbeb',
+              100: '#fef3c7',
+              200: '#fde68a',
+              300: '#fcd34d',
+              400: '#fbbf24',
+              500: '#f59e0b',
+              600: '#d97706',
+              700: '#b45309',
+              800: '#92400e',
+              900: '#78350f',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Custom Styling -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="bg-slate-50 text-slate-800 antialiased min-h-screen flex flex-col">
+
+  <!-- TOP HEADER -->
+  <header class="glass-header sticky top-0 z-40 border-b border-amber-200/60 shadow-xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16">
+        
+        <!-- Brand / Logo -->
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-600 to-orange-500 flex items-center justify-center text-white shadow-md font-bold text-xl">
+            ವ್ಯ
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-black text-amber-900 tracking-tight leading-none" data-i18n="brandTitle">
+              ವ್ಯಾಪಾರ ಮಿತ್ರ • Vyapar Mitra
+            </h1>
+            <p class="text-[11px] text-amber-700 font-medium hidden sm:block" data-i18n="appTagline">
+              ಕರ್ನಾಟಕದ ಸಣ್ಣ ವ್ಯಾಪಾರಿಗಳ ಮಾರಾಟ & ಪ್ರಚಾರ ವೇದಿಕೆ
+            </p>
+          </div>
+        </div>
+
+        <!-- Center: Quick Vendor Switcher for Demo -->
+        <div class="hidden md:flex items-center space-x-2 bg-amber-50 px-3 py-1.5 rounded-lg border border-amber-200">
+          <span class="text-xs text-amber-900 font-semibold">🏪 ಅಂಗಡಿ / Vendor:</span>
+          <select id="demoVendorSwitcher" class="bg-white border border-amber-300 text-xs rounded-md px-2 py-1 font-medium text-gray-800 focus:outline-none focus:ring-1 focus:ring-amber-500">
+            <option value="mysore_silks">ಮೈಸೂರು ಸಿಲ್ಕ್ಸ್ (Mysore Silks)</option>
+            <option value="malnad_spices">ಮಲೆನಾಡು ಸ್ಪೈಸಸ್ (Malnad Spices)</option>
+            <option value="udupi_sweets">ಉಡುಪಿ ಖಾದ್ಯಗಳು (Udupi Delicacies)</option>
+          </select>
+        </div>
+
+        <!-- Right Controls: Language Switcher, Notifications, Auth Profile -->
+        <div class="flex items-center space-x-3">
+          <!-- Kannada / English Toggle -->
+          <button 
+            id="langToggleBtn" 
+            class="px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 text-xs font-bold rounded-lg border border-amber-300 transition flex items-center space-x-1"
+          >
+            <span>🌐 English</span>
+          </button>
+
+          <!-- Notifications Dropdown -->
+          <div class="relative">
+            <button id="notifDropdownBtn" class="p-2 text-gray-600 hover:text-amber-800 hover:bg-amber-50 rounded-lg relative transition">
+              <i data-lucide="bell" class="w-5 h-5"></i>
+              <span id="notifCountBadge" class="absolute top-1 right-1 bg-rose-600 text-white text-[10px] font-bold w-4 h-4 rounded-full flex items-center justify-center">3</span>
+            </button>
+            <div id="notifDropdownMenu" class="hidden absolute right-0 mt-2 w-80 bg-white rounded-xl shadow-xl border border-gray-200 z-50 overflow-hidden">
+              <div class="p-3 bg-amber-50 border-b border-amber-100 flex items-center justify-between">
+                <span class="text-xs font-bold text-amber-900" data-i18n="notifications">ಸೂಚನೆಗಳು</span>
+                <span class="text-[10px] text-amber-700">3 ಹೊಸದು</span>
+              </div>
+              <div id="notifDropdownList" class="max-h-72 overflow-y-auto"></div>
+            </div>
+          </div>
+
+          <!-- Active Vendor Profile & Logout -->
+          <div class="flex items-center space-x-2 pl-2 border-l border-amber-200">
+            <img 
+              id="headerVendorAvatar" 
+              src="https://images.unsplash.com/photo-1610030469983-98e550d6193c?auto=format&fit=crop&w=300&q=80" 
+              alt="Vendor" 
+              class="w-8 h-8 rounded-full object-cover border border-amber-300"
+            />
+            <div class="hidden lg:block text-left">
+              <div id="headerVendorName" class="text-xs font-bold text-gray-900 truncate max-w-[130px]">ಮೈಸೂರು ಸಿಲ್ಕ್ಸ್</div>
+              <div id="headerVendorCity" class="text-[10px] text-gray-500">Mysuru</div>
+            </div>
+            <button onclick="window.Auth.logout()" class="p-1.5 text-gray-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition" title="Log Out">
+              <i data-lucide="log-out" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+
+    <!-- PRIMARY NAVIGATION TABS -->
+    <div class="bg-white border-t border-gray-200 overflow-x-auto">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <nav class="flex space-x-1 sm:space-x-2 py-2">
+          <button data-tab="dashboard" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center space-x-1.5 shrink-0">
+            <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+            <span data-i18n="dashboard">ಡ್ಯಾಶ್‌ಬೋರ್ಡ್</span>
+          </button>
+          <button data-tab="products" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center space-x-1.5 shrink-0">
+            <i data-lucide="package" class="w-4 h-4"></i>
+            <span data-i18n="products">ಉತ್ಪನ್ನಗಳ ಪಟ್ಟಿ</span>
+          </button>
+          <button data-tab="promotions" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center space-x-1.5 shrink-0">
+            <i data-lucide="badge-percent" class="w-4 h-4 text-amber-500"></i>
+            <span data-i18n="promotions">ಪ್ರಚಾರ & ಮಾರಾಟ ಕೊಡುಗೆ</span>
+            <span class="bg-amber-100 text-amber-900 text-[10px] font-bold px-1.5 py-0.2 rounded-full pulse-badge">Hot</span>
+          </button>
+          <button data-tab="analytics" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center space-x-1.5 shrink-0">
+            <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+            <span data-i18n="analytics">ಮಾರಾಟ ವಿಶ್ಲೇಷಣೆ</span>
+          </button>
+          <button data-tab="orders" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center space-x-1.5 shrink-0">
+            <i data-lucide="shopping-bag" class="w-4 h-4"></i>
+            <span data-i18n="orders">ಆದೇಶಗಳು & ವಿಚಾರಣೆ</span>
+          </button>
+          <button data-tab="profile" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center space-x-1.5 shrink-0">
+            <i data-lucide="store" class="w-4 h-4"></i>
+            <span data-i18n="profile">ವ್ಯಾಪಾರ ಪ್ರೊಫೈಲ್</span>
+          </button>
+          <button data-tab="kannada-support" class="nav-tab-btn px-3 py-1.5 rounded-lg text-xs sm:text-sm font-semibold transition flex items-center space-x-1.5 shrink-0 bg-amber-50 text-amber-900 border border-amber-200">
+            <i data-lucide="help-circle" class="w-4 h-4 text-amber-700"></i>
+            <span data-i18n="kannadaSupport" class="font-bold">ಕನ್ನಡ ಸಹಾಯವಾಣಿ & ಮಿತ್ರ</span>
+          </button>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT CONTAINER -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+
+    <!-- TAB 1: DASHBOARD -->
+    <div id="pane-dashboard" class="tab-pane space-y-6">
+      
+      <!-- Festive Promotion Quick Action Hero Banner -->
+      <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-amber-700 via-amber-800 to-orange-800 text-white p-6 sm:p-8 shadow-md">
+        <div class="relative z-10 max-w-2xl">
+          <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-400 text-amber-950 mb-3 shadow-xs">
+            🎉 ಸಣ್ಣ ವ್ಯಾಪಾರಿಗಳ ವಿಶೇಷ ಬೆಂಬಲ (Festival Sales Booster)
+          </span>
+          <h2 class="text-xl sm:text-2xl font-black leading-snug" data-i18n="quickPromoteBanner">
+            ಹಬ್ಬದ ಕೊಡುಗೆಗಳೊಂದಿಗೆ ಮಾರಾಟ ಹೆಚ್ಚಿಸಿ!
+          </h2>
+          <p class="mt-2 text-xs sm:text-sm text-amber-100 leading-relaxed" data-i18n="quickPromoteSub">
+            ವಾಟ್ಸಾಪ್ ಮತ್ತು ಸಾಮಾಜಿಕ ಜಾಲತಾಣಗಳಿಗೆ ಕನ್ನಡ ಮತ್ತು ಇಂಗ್ಲಿಷ್‌ನಲ್ಲಿ ಜಾಹೀರಾತು ಸಂದೇಶ ಸಿದ್ಧಪಡಿಸಿ ಮತ್ತು ಗ್ರಾಹಕರನ್ನು ತಕ್ಷಣ ತಲುಪಿ.
+          </p>
+          <div class="mt-5 flex flex-wrap gap-3">
+            <button onclick="window.App.switchTab('promotions')" class="px-5 py-2.5 bg-amber-400 hover:bg-amber-300 text-amber-950 font-bold rounded-xl text-xs sm:text-sm transition shadow-sm flex items-center space-x-2">
+              <i data-lucide="share-2" class="w-4 h-4"></i>
+              <span data-i18n="quickPromoteBtn">ಈಗಲೇ ಪ್ರಚಾರ ಆರಂಭಿಸಿ</span>
+            </button>
+            <button onclick="window.App.switchTab('products')" class="px-4 py-2.5 bg-white/10 hover:bg-white/20 text-white font-semibold rounded-xl text-xs sm:text-sm backdrop-blur-xs transition flex items-center space-x-1.5">
+              <i data-lucide="plus-circle" class="w-4 h-4"></i>
+              <span data-i18n="addProductBtn">+ ಹೊಸ ಉತ್ಪನ್ನ ಸೇರಿಸಿ</span>
+            </button>
+          </div>
+        </div>
+        <!-- Decorative background icon -->
+        <div class="absolute -right-8 -bottom-8 opacity-15 pointer-events-none">
+          <i data-lucide="trending-up" class="w-64 h-64 text-amber-200"></i>
+        </div>
+      </div>
+
+      <!-- KPI METRIC CARDS (6 Grid) -->
+      <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 sm:gap-4">
+        <!-- KPI 1 -->
+        <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs card-hover">
+          <div class="flex items-center justify-between text-gray-500 mb-2">
+            <span class="text-xs font-semibold" data-i18n="kpiTotalRevenue">ಒಟ್ಟು ಆದಾಯ</span>
+            <div class="p-1.5 bg-amber-50 text-amber-600 rounded-lg"><i data-lucide="indian-rupee" class="w-4 h-4"></i></div>
+          </div>
+          <div id="kpiTotalRevenueVal" class="text-lg font-black text-gray-900">₹1,54,800</div>
+          <div class="text-[11px] text-emerald-600 font-semibold mt-1 flex items-center space-x-0.5">
+            <span>↑ 18.2%</span>
+            <span class="text-gray-400 font-normal truncate" data-i18n="growthPositive">vs ಕಳೆದ ತಿಂಗಳು</span>
+          </div>
+        </div>
+
+        <!-- KPI 2 -->
+        <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs card-hover">
+          <div class="flex items-center justify-between text-gray-500 mb-2">
+            <span class="text-xs font-semibold" data-i18n="kpiMonthlyRevenue">ಈ ತಿಂಗಳ ಮಾರಾಟ</span>
+            <div class="p-1.5 bg-emerald-50 text-emerald-600 rounded-lg"><i data-lucide="calendar" class="w-4 h-4"></i></div>
+          </div>
+          <div id="kpiMonthlyRevenueVal" class="text-lg font-black text-gray-900">₹48,500</div>
+          <div class="text-[11px] text-emerald-600 font-semibold mt-1">
+            <span>↑ 12.4%</span>
+          </div>
+        </div>
+
+        <!-- KPI 3 -->
+        <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs card-hover">
+          <div class="flex items-center justify-between text-gray-500 mb-2">
+            <span class="text-xs font-semibold" data-i18n="kpiTotalOrders">ಆದೇಶಗಳು / ಲೀಡ್ಸ್</span>
+            <div class="p-1.5 bg-blue-50 text-blue-600 rounded-lg"><i data-lucide="shopping-cart" class="w-4 h-4"></i></div>
+          </div>
+          <div id="kpiTotalOrdersVal" class="text-lg font-black text-gray-900">64</div>
+          <div class="text-[11px] text-blue-600 font-semibold mt-1">
+            <span>+14 ಹೊಸ ಗ್ರಾಹಕರು</span>
+          </div>
+        </div>
+
+        <!-- KPI 4 -->
+        <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs card-hover">
+          <div class="flex items-center justify-between text-gray-500 mb-2">
+            <span class="text-xs font-semibold" data-i18n="kpiProfileViews">ಅಂಗಡಿ ವೀಕ್ಷಣೆ</span>
+            <div class="p-1.5 bg-purple-50 text-purple-600 rounded-lg"><i data-lucide="eye" class="w-4 h-4"></i></div>
+          </div>
+          <div id="kpiViewsVal" class="text-lg font-black text-gray-900">3,820</div>
+          <div class="text-[11px] text-purple-600 font-semibold mt-1">
+            <span>↑ 32% reach</span>
+          </div>
+        </div>
+
+        <!-- KPI 5 -->
+        <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs card-hover">
+          <div class="flex items-center justify-between text-gray-500 mb-2">
+            <span class="text-xs font-semibold" data-i18n="kpiConversionRate">ಮಾರಾಟ ದರ</span>
+            <div class="p-1.5 bg-rose-50 text-rose-600 rounded-lg"><i data-lucide="target" class="w-4 h-4"></i></div>
+          </div>
+          <div id="kpiConversionVal" class="text-lg font-black text-gray-900">3.4%</div>
+          <div class="text-[11px] text-emerald-600 font-semibold mt-1">
+            <span>ಉತ್ತಮ (Good)</span>
+          </div>
+        </div>
+
+        <!-- KPI 6 -->
+        <div class="bg-white p-4 rounded-xl border border-gray-200 shadow-2xs card-hover">
+          <div class="flex items-center justify-between text-gray-500 mb-2">
+            <span class="text-xs font-semibold" data-i18n="kpiAvgOrderValue">ಸರಾಸರಿ ಆರ್ಡರ್</span>
+            <div class="p-1.5 bg-teal-50 text-teal-600 rounded-lg"><i data-lucide="receipt" class="w-4 h-4"></i></div>
+          </div>
+          <div id="kpiAovVal" class="text-lg font-black text-gray-900">₹2,418</div>
+          <div class="text-[11px] text-teal-700 font-semibold mt-1">
+            <span>+₹180 growth</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIONABLE GROWTH INSIGHTS CONTAINER -->
+      <div id="growthInsightsContainer"></div>
+
+      <!-- ANALYTICS CHARTS ROW -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <!-- Chart 1: Revenue Trend (2 cols on lg) -->
+        <div class="lg:col-span-2 bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h3 class="font-bold text-gray-900 text-sm sm:text-base" data-i18n="salesRevenueTrend">ಮಾರಾಟ ಮತ್ತು ಆದಾಯದ ಪ್ರವೃತ್ತಿ</h3>
+              <p class="text-xs text-gray-500">ಕಳೆದ 6 ತಿಂಗಳ ಪ್ರಗತಿ ಹಾಗೂ ಮಾಸಿಕ ಗಳಿಕೆ</p>
+            </div>
+            <span class="text-xs font-bold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200">
+              📊 2026 Trend
+            </span>
+          </div>
+          <div class="h-64 sm:h-72 w-full">
+            <canvas id="chartRevenueTrend"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Customer Discovery Channels -->
+        <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs">
+          <div class="mb-4">
+            <h3 class="font-bold text-gray-900 text-sm sm:text-base" data-i18n="trafficSources">ಗ್ರಾಹಕರು ತಲುಪಿದ ಮೂಲಗಳು</h3>
+            <p class="text-xs text-gray-500">ಯಾವ ಮಾಧ್ಯಮದಿಂದ ಹೆಚ್ಚು ಗ್ರಾಹಕರು ಖರೀದಿಸಿದರು?</p>
+          </div>
+          <div class="h-64 sm:h-72 w-full flex items-center justify-center">
+            <canvas id="chartTrafficSources"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- RECENT ORDERS SNAPSHOT TABLE -->
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-hidden">
+        <div class="p-5 border-b border-gray-100 flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-gray-900 text-sm sm:text-base" data-i18n="orders">ಇತ್ತೀಚಿನ ಗ್ರಾಹಕರ ಆದೇಶಗಳು & ವಿಚಾರಣೆ</h3>
+            <p class="text-xs text-gray-500">ಪ್ರಚಾರಗಳಿಂದ ನೇರವಾಗಿ ಬಂದ ನೂತನ ಗ್ರಾಹಕರ ಆರ್ಡರ್ ವಿವರ</p>
+          </div>
+          <button onclick="window.App.switchTab('orders')" class="text-xs font-bold text-amber-700 hover:text-amber-900 transition flex items-center space-x-1">
+            <span>ಎಲ್ಲಾ ವೀಕ್ಷಿಸಿ (View All) →</span>
+          </button>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left">
+            <thead class="bg-gray-50 text-[11px] font-bold text-gray-600 uppercase border-b border-gray-200">
+              <tr>
+                <th class="px-4 py-3" data-i18n="orderId">ಆದೇಶ ಸಂಖ್ಯೆ</th>
+                <th class="px-4 py-3" data-i18n="customer">ಗ್ರಾಹಕರು</th>
+                <th class="px-4 py-3" data-i18n="district">ನಗರ</th>
+                <th class="px-4 py-3" data-i18n="orderProduct">ಉತ್ಪನ್ನ</th>
+                <th class="px-4 py-3" data-i18n="orderTotal">ಮೊತ್ತ</th>
+                <th class="px-4 py-3" data-i18n="orderStatus">ಸ್ಥಿತಿ</th>
+              </tr>
+            </thead>
+            <tbody id="dashboardRecentOrders"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TAB 2: PRODUCTS CATALOG -->
+    <div id="pane-products" class="tab-pane hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs">
+        <div>
+          <h2 class="text-lg font-bold text-gray-900" data-i18n="catalogTitle">ಉತ್ಪನ್ನಗಳ ಪಟ್ಟಿ & ದಾಸ್ತಾನು ನಿರ್ವಹಣೆ</h2>
+          <p class="text-xs text-gray-500 mt-0.5" data-i18n="catalogSubtitle">ಹೊಸ ಉತ್ಪನ್ನ ಸೇರಿಸಿ, ಬೆಲೆ ಬದಲಾಯಿಸಿ ಮತ್ತು ದಾಸ್ತಾನು (Stock) ನಿಯಂತ್ರಿಸಿ</p>
+        </div>
+        <button id="openAddProductModalBtn" class="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-xs flex items-center justify-center space-x-1.5 shrink-0">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span data-i18n="addProductBtn">+ ಹೊಸ ಉತ್ಪನ್ನ ಸೇರಿಸಿ</span>
+        </button>
+      </div>
+
+      <!-- Filters & Search Bar -->
+      <div class="flex flex-col sm:flex-row items-center gap-3">
+        <div class="relative flex-1 w-full">
+          <i data-lucide="search" class="w-4 h-4 absolute left-3 top-3 text-gray-400"></i>
+          <input 
+            type="text" 
+            id="productSearchInput" 
+            data-i18n-placeholder="searchPlaceholder"
+            placeholder="ಉತ್ಪನ್ನದ ಹೆಸರು ಅಥವಾ ಕೋಡ್ ಹುಡುಕಿ..." 
+            class="w-full pl-9 pr-4 py-2 bg-white border border-gray-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500"
+          />
+        </div>
+        <div class="w-full sm:w-64">
+          <select id="productCategoryFilter" class="w-full py-2 px-3 bg-white border border-gray-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500">
+            <option value="all">ಎಲ್ಲಾ ವರ್ಗಗಳು (All Categories)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Product Cards Grid -->
+      <div id="productsGridContainer" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+    </div>
+
+    <!-- TAB 3: PROMOTIONS & WHATSAPP MARKETING -->
+    <div id="pane-promotions" class="tab-pane hidden space-y-6">
+      
+      <!-- Top header with Create Promo Button -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs">
+        <div>
+          <h2 class="text-lg font-bold text-gray-900" data-i18n="promotionsTitle">ಮಾರಾಟ ಉತ್ತೇಜನ ಮತ್ತು ವಾಟ್ಸಾಪ್ ಪ್ರಚಾರ ಕೇಂದ್ರ</h2>
+          <p class="text-xs text-gray-500 mt-0.5" data-i18n="promotionsSubtitle">ಹಬ್ಬದ ರಿಯಾಯಿತಿ ಪ್ರಚಾರಗಳನ್ನು ರಚಿಸಿ, ಕನ್ನಡದಲ್ಲಿ ಜಾಹೀರಾತು ಪೋಸ್ಟರ್ & ಸಂದೇಶ ತಯಾರಿಸಿ</p>
+        </div>
+        <button onclick="window.Promotions.openPromoModal()" class="px-4 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-xs flex items-center justify-center space-x-1.5 shrink-0">
+          <i data-lucide="tag" class="w-4 h-4"></i>
+          <span data-i18n="createPromoBtn">+ ಹೊಸ ರಿಯಾಯಿತಿ ಪ್ರಚಾರ ರಚಿಸಿ</span>
+        </button>
+      </div>
+
+      <!-- Grid: Left Active Campaigns, Right Instant WhatsApp Generator -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left 5 cols: Active Campaigns List -->
+        <div class="lg:col-span-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-bold text-gray-900 text-sm" data-i18n="activePromos">ಸಕ್ರಿಯ ರಿಯಾಯಿತಿ ಪ್ರಚಾರಗಳು</h3>
+            <span class="text-xs text-gray-500">Live Coupons</span>
+          </div>
+          <div id="activePromotionsList" class="space-y-3"></div>
+        </div>
+
+        <!-- Right 7 cols: Interactive WhatsApp Marketing & Banner Preview -->
+        <div class="lg:col-span-7 bg-white p-6 rounded-2xl border border-gray-200 shadow-2xs space-y-5">
+          <div class="border-b border-gray-100 pb-4">
+            <h3 class="font-bold text-gray-900 text-base" data-i18n="whatsappGeneratorTitle">ತ್ವರಿತ ವಾಟ್ಸಾಪ್ ಮಾರ್ಕೆಟಿಂಗ್ ಜನರೇಟರ್</h3>
+            <p class="text-xs text-gray-500 mt-0.5" data-i18n="whatsappGeneratorSub">ಪ್ರಚಾರ ಮತ್ತು ಉತ್ಪನ್ನ ಆಯ್ಕೆ ಮಾಡಿ - ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಆಕರ್ಷಕ ಕನ್ನಡ ಸಂದೇಶ ಪಡೆಯಿರಿ</p>
+          </div>
+
+          <!-- Selector controls -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="selectPromo">ಪ್ರಚಾರ ಆಯ್ಕೆಮಾಡಿ:</label>
+              <select id="waPromoSelect" class="w-full py-2 px-3 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"></select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="selectProduct">ಉತ್ಪನ್ನ ಆಯ್ಕೆಮಾಡಿ:</label>
+              <select id="waProductSelect" class="w-full py-2 px-3 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"></select>
+            </div>
+          </div>
+
+          <!-- Generated Text Output Box -->
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="text-xs font-bold text-gray-700">📱 ವಾಟ್ಸಾಪ್ ಸಿದ್ಧ ಸಂದೇಶ (Ready-to-Share Text):</label>
+              <button onclick="window.Promotions.copyMarketingMessage()" class="text-xs font-semibold text-amber-700 hover:text-amber-900 flex items-center space-x-1">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i>
+                <span data-i18n="copyPromoMessage">ಸಂದೇಶ ನಕಲಿಸಿ</span>
+              </button>
+            </div>
+            <textarea 
+              id="whatsappCopyPreview" 
+              rows="7" 
+              readonly
+              class="w-full p-3 font-mono text-xs bg-amber-50/50 border border-amber-200 rounded-xl text-gray-800 leading-relaxed focus:outline-none"
+            ></textarea>
+          </div>
+
+          <!-- Action Buttons -->
+          <div class="flex flex-wrap gap-3">
+            <button 
+              onclick="window.Promotions.shareOnWhatsApp()"
+              class="flex-1 py-2.5 px-4 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-xs flex items-center justify-center space-x-2"
+            >
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span data-i18n="shareDirectBtn">ನೇರ ವಾಟ್ಸಾಪ್ ಹಂಚಿಕೆ (One-Click WhatsApp)</span>
+            </button>
+            <button 
+              onclick="window.Promotions.copyMarketingMessage()"
+              class="py-2.5 px-4 border border-gray-300 hover:bg-gray-50 text-gray-700 font-semibold text-xs sm:text-sm rounded-xl transition"
+            >
+              <span data-i18n="copyPromoMessage">Copy Text</span>
+            </button>
+          </div>
+
+          <!-- Visual Status / Poster Preview -->
+          <div class="pt-4 border-t border-gray-100">
+            <p class="text-xs font-bold text-gray-700 mb-3" data-i18n="promoBannerPreview">ಜಾಹೀರಾತು ಬ್ಯಾನರ್ ಮುನ್ನೋಟ (WhatsApp Status / Flyer):</p>
+            <div id="visualBannerPreview"></div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- TAB 4: DETAILED SALES ANALYTICS -->
+    <div id="pane-analytics" class="tab-pane hidden space-y-6">
+      <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs">
+        <h2 class="text-lg font-bold text-gray-900" data-i18n="analytics">ಮಾರಾಟ ಮತ್ತು ವ್ಯವಹಾರ ವಿಶ್ಲೇಷಣೆ (Sales Analytics)</h2>
+        <p class="text-xs text-gray-500 mt-0.5">ನಿಮ್ಮ ಉತ್ಪನ್ನಗಳ ಬೇಡಿಕೆ, ಗರಿಷ್ಠ ಮಾರಾಟದ ಸಮಯ ಮತ್ತು ಗ್ರಾಹಕರ ಆದ್ಯತೆಗಳನ್ನು ತಿಳಿಯಿರಿ</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Top Products Bar Chart -->
+        <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs">
+          <h3 class="font-bold text-gray-900 text-sm mb-1" data-i18n="topSellingProducts">ಅತಿ ಹೆಚ್ಚು ಮಾರಾಟವಾದ ಉತ್ಪನ್ನಗಳು</h3>
+          <p class="text-xs text-gray-500 mb-4">ಯಾವ ಉತ್ಪನ್ನವು ಅತಿ ಹೆಚ್ಚು ವಹಿವಾಟು ತಂದುಕೊಟ್ಟಿದೆ?</p>
+          <div class="h-64 w-full">
+            <canvas id="chartTopProducts"></canvas>
+          </div>
+        </div>
+
+        <!-- Regional Karnataka Buyer Reach -->
+        <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs">
+          <h3 class="font-bold text-gray-900 text-sm mb-1">ಕರ್ನಾಟಕದ ಜಿಲ್ಲಾವಾರು ಗ್ರಾಹಕರು (Buyer Geography)</h3>
+          <p class="text-xs text-gray-500 mb-4">ಯಾವ ಜಿಲ್ಲೆಗಳಿಂದ ಹೆಚ್ಚು ಆರ್ಡರ್‌ಗಳು ಬರುತ್ತಿವೆ?</p>
+          <div class="space-y-3">
+            <div>
+              <div class="flex justify-between text-xs font-medium text-gray-700 mb-1">
+                <span>ಬೆಂಗಳೂರು (Bengaluru Urban & Rural)</span>
+                <span class="font-bold text-amber-700">42%</span>
+              </div>
+              <div class="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
+                <div class="bg-amber-600 h-2.5 rounded-full" style="width: 42%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium text-gray-700 mb-1">
+                <span>ಮೈಸೂರು & ಮಂಡ್ಯ (Mysuru & Mandya)</span>
+                <span class="font-bold text-amber-700">26%</span>
+              </div>
+              <div class="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
+                <div class="bg-amber-500 h-2.5 rounded-full" style="width: 26%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium text-gray-700 mb-1">
+                <span>ಕರಾವಳಿ (ದಕ್ಷಿಣ ಕನ್ನಡ, ಉಡುಪಿ)</span>
+                <span class="font-bold text-amber-700">18%</span>
+              </div>
+              <div class="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
+                <div class="bg-orange-500 h-2.5 rounded-full" style="width: 18%"></div>
+              </div>
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-medium text-gray-700 mb-1">
+                <span>ಉತ್ತರ ಕರ್ನಾಟಕ (ಹುಬ್ಬಳ್ಳಿ, ಬೆಳಗಾವಿ)</span>
+                <span class="font-bold text-amber-700">14%</span>
+              </div>
+              <div class="w-full bg-gray-100 h-2.5 rounded-full overflow-hidden">
+                <div class="bg-emerald-600 h-2.5 rounded-full" style="width: 14%"></div>
+              </div>
+            </div>
+          </div>
+          
+          <div class="mt-6 p-3 bg-amber-50/70 border border-amber-200 rounded-xl text-xs text-amber-900 leading-relaxed">
+            <strong>💡 ತಜ್ಞರ ಸಲಹೆ:</strong> ಬೆಂಗಳೂರು ಗ್ರಾಹಕರು ವಾರಾಂತ್ಯದಲ್ಲಿ 2 ಪಟ್ಟು ಹೆಚ್ಚು ಶಾಪಿಂಗ್ ಮಾಡುತ್ತಾರೆ. ಶುಕ್ರವಾರ ಮಧ್ಯಾಹ್ನ ವಾಟ್ಸಾಪ್ ಸ್ಟೇಟಸ್ ಅಪ್‌ಡೇಟ್ ಮಾಡಿ!
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 5: ORDERS & INQUIRIES -->
+    <div id="pane-orders" class="tab-pane hidden space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs">
+        <div>
+          <h2 class="text-lg font-bold text-gray-900" data-i18n="ordersTitle">ಗ್ರಾಹಕರ ಆದೇಶಗಳು & ವಿಚಾರಣೆಗಳು</h2>
+          <p class="text-xs text-gray-500 mt-0.5" data-i18n="ordersSubtitle">ಪ್ರಚಾರಗಳು ಮತ್ತು ಅಂಗಡಿಯಿಂದ ನೇರವಾಗಿ ಬಂದ ಗ್ರಾಹಕರ ಆರ್ಡರ್‌ಗಳು</p>
+        </div>
+        <button id="exportOrdersCsvBtn" class="px-4 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-xs flex items-center justify-center space-x-1.5 shrink-0">
+          <i data-lucide="download" class="w-4 h-4"></i>
+          <span data-i18n="exportReportBtn">ವರದಿ ಡೌನ್‌ಲೋಡ್ (CSV)</span>
+        </button>
+      </div>
+
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left">
+            <thead class="bg-gray-50 text-[11px] font-bold text-gray-600 uppercase border-b border-gray-200">
+              <tr>
+                <th class="px-6 py-3.5" data-i18n="orderId">ಆದೇಶ ಸಂಖ್ಯೆ</th>
+                <th class="px-6 py-3.5" data-i18n="customer">ಗ್ರಾಹಕರು & ಸಂಪರ್ಕ</th>
+                <th class="px-6 py-3.5" data-i18n="orderProduct">ಉತ್ಪನ್ನ</th>
+                <th class="px-6 py-3.5 text-center" data-i18n="quantity">ಪ್ರಮಾಣ</th>
+                <th class="px-6 py-3.5" data-i18n="orderTotal">ಒಟ್ಟು ಮೊತ್ತ</th>
+                <th class="px-6 py-3.5" data-i18n="orderDate">ದಿನಾಂಕ</th>
+                <th class="px-6 py-3.5" data-i18n="orderStatus">ಸ್ಥಿತಿ</th>
+                <th class="px-6 py-3.5" data-i18n="paymentMethod">ಪಾವತಿ</th>
+              </tr>
+            </thead>
+            <tbody id="allOrdersTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 6: BUSINESS PROFILE -->
+    <div id="pane-profile" class="tab-pane hidden space-y-6">
+      
+      <!-- Storefront Preview Banner Card -->
+      <div class="bg-white rounded-2xl border border-gray-200 shadow-2xs overflow-hidden">
+        <div class="relative h-48 sm:h-64 w-full bg-gray-200">
+          <img id="profileBannerImg" src="" alt="Banner" class="w-full h-full object-cover">
+          <button onclick="window.Auth.openStorefrontModal()" class="absolute top-4 right-4 bg-white/90 hover:bg-white text-gray-900 px-3 py-1.5 rounded-lg text-xs font-bold shadow-md backdrop-blur-xs flex items-center space-x-1.5 transition">
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            <span data-i18n="viewStorefront">ಗ್ರಾಹಕರ ಅಂಗಡಿ ನೋಟ (Preview)</span>
+          </button>
+        </div>
+
+        <div class="p-6 relative">
+          <div class="flex flex-col sm:flex-row items-start sm:items-end justify-between -mt-16 sm:-mt-20 mb-4 gap-4">
+            <div class="flex items-end space-x-4">
+              <img id="profileAvatarImg" src="" alt="Avatar" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover border-4 border-white shadow-lg bg-white">
+              <div class="pb-1">
+                <span id="profileCategoryBadge" class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900 border border-amber-200 mb-1">
+                  Textiles
+                </span>
+                <h2 id="profileBusinessTitle" class="text-xl sm:text-2xl font-black text-gray-900 leading-tight"></h2>
+                <p id="profileBusinessTagline" class="text-xs sm:text-sm text-gray-600 font-medium"></p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Specs Grid -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 py-4 border-y border-gray-100 text-xs">
+            <div>
+              <span class="text-gray-400 block" data-i18n="regOwnerName">ಮಾಲೀಕರು:</span>
+              <strong id="profileOwnerName" class="text-gray-900 font-bold"></strong>
+            </div>
+            <div>
+              <span class="text-gray-400 block" data-i18n="whatsappNumber">ವಾಟ್ಸಾಪ್:</span>
+              <strong id="profilePhone" class="text-emerald-700 font-bold"></strong>
+            </div>
+            <div>
+              <span class="text-gray-400 block">GST / Udyam:</span>
+              <strong id="profileUdyam" class="text-gray-900 font-mono text-[11px]"></strong>
+            </div>
+            <div>
+              <span class="text-gray-400 block" data-i18n="shopAddress">ವಿಳಾಸ:</span>
+              <span id="profileAddress" class="text-gray-700 truncate block"></span>
+            </div>
+          </div>
+
+          <!-- Story section -->
+          <div class="mt-4">
+            <h4 class="text-xs font-bold text-gray-900 uppercase tracking-wider mb-1" data-i18n="aboutStory">ನಮ್ಮ ಕಥೆ ಮತ್ತು ಪರಂಪರೆ</h4>
+            <p id="profileStoryText" class="text-xs sm:text-sm text-gray-600 leading-relaxed"></p>
+          </div>
+        </div>
+      </div>
+
+      <!-- EDIT PROFILE FORM -->
+      <div class="bg-white p-6 rounded-2xl border border-gray-200 shadow-2xs">
+        <h3 class="text-base font-bold text-gray-900 mb-4" data-i18n="editProfile">ಪ್ರೊಫೈಲ್ ತಿದ್ದುಪಡಿ ಮಾಡಿ (Edit Profile Details)</h3>
+        
+        <form id="profileEditForm" class="space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="regBusinessName">ಅಂಗಡಿ ಹೆಸರು (English)</label>
+              <input type="text" id="editProfileNameEn" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none" required>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">ಅಂಗಡಿ ಹೆಸರು (ಕನ್ನಡ)</label>
+              <input type="text" id="editProfileNameKn" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none" required>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="regOwnerName">ಮಾಲೀಕರ ಹೆಸರು</label>
+              <input type="text" id="editProfileOwner" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="regPhone">ವಾಟ್ಸಾಪ್ / ಮೊಬೈಲ್ ಸಂಖ್ಯೆ</label>
+              <input type="text" id="editProfilePhone" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none" required>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">ಟ್ಯಾಗ್‌ಲೈನ್ (English)</label>
+              <input type="text" id="editProfileTaglineEn" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">ಟ್ಯಾಗ್‌ಲೈನ್ (ಕನ್ನಡ)</label>
+              <input type="text" id="editProfileTaglineKn" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="emailAddress">ಇಮೇಲ್</label>
+              <input type="email" id="editProfileEmail" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="regCity">ನಗರ / ಊರು</label>
+              <input type="text" id="editProfileCity" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            </div>
+            <div class="sm:col-span-2">
+              <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="shopAddress">ಪೂರ್ಣ ಅಂಗಡಿ ವಿಳಾಸ</label>
+              <input type="text" id="editProfileAddress" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">GST Number</label>
+              <input type="text" id="editProfileGst" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none font-mono">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">Udyam MSME Number</label>
+              <input type="text" id="editProfileUdyam" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none font-mono">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">ಲೋಗೋ / ಪ್ರೊಫೈಲ್ ಚಿತ್ರ ಲಿಂಕ್ (Avatar URL)</label>
+              <input type="url" id="editProfileAvatar" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">ಅಂಗಡಿ ಬ್ಯಾನರ್ ಲಿಂಕ್ (Banner URL)</label>
+              <input type="url" id="editProfileBanner" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">ವ್ಯಾಪಾರದ ಕಥೆ (English)</label>
+              <textarea id="editProfileStoryEn" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-1">ವ್ಯಾಪಾರದ ಕಥೆ (ಕನ್ನಡ)</label>
+              <textarea id="editProfileStoryKn" rows="3" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-gray-100 flex justify-end">
+            <button type="submit" class="px-6 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-xs" data-i18n="saveProfile">
+              ಬದಲಾವಣೆಗಳನ್ನು ಉಳಿಸಿ (Save Profile)
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+
+    <!-- TAB 7: KANNADA SUPPORT SYSTEM & HELPDESK -->
+    <div id="pane-kannada-support" class="tab-pane hidden space-y-6">
+      
+      <!-- Support Hero -->
+      <div class="bg-gradient-to-r from-amber-600 to-orange-600 rounded-2xl p-6 text-white shadow-sm">
+        <span class="bg-white/20 px-3 py-1 rounded-full text-xs font-bold">ಕನ್ನಡ ಸಹಾಯವಾಣಿ & ಮಿತ್ರ</span>
+        <h2 class="text-xl sm:text-2xl font-black mt-2 leading-tight" data-i18n="kannadaSupportTitle">
+          ಕನ್ನಡ ಬೆಂಬಲ ಮತ್ತು ಮಾರ್ಗದರ್ಶನ ಕೇಂದ್ರ
+        </h2>
+        <p class="text-xs sm:text-sm text-amber-100 mt-1 max-w-2xl" data-i18n="kannadaSupportSubtitle">
+          ಸಣ್ಣ ಉದ್ಯಮಿಗಳಿಗೆ ಕನ್ನಡದಲ್ಲಿ ಸಂಪೂರ್ಣ ಸಹಕಾರ: ಬುದ್ಧಿವಂತ ಮಿತ್ರ, ಧ್ವನಿ ಮಾರ್ಗದರ್ಶಿ, ಜಿಎಸ್‌ಟಿ ಮತ್ತು ವಾಟ್ಸಾಪ್ ವ್ಯಾಪಾರ ತರಬೇತಿ.
+        </p>
+      </div>
+
+      <!-- Main Support Layout (2 cols) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Left 8 cols: Interactive Kannada AI Business Assistant Chat -->
+        <div class="lg:col-span-8 bg-white rounded-2xl border border-gray-200 shadow-2xs p-5 flex flex-col h-[640px]">
+          <div class="flex items-center justify-between border-b border-gray-100 pb-3 mb-3">
+            <div class="flex items-center space-x-2">
+              <div class="w-8 h-8 rounded-full bg-amber-100 text-amber-900 font-bold flex items-center justify-center text-sm">
+                ಮಿ
+              </div>
+              <div>
+                <h3 class="font-bold text-gray-900 text-sm" data-i18n="supportBotTitle">ವ್ಯಾಪಾರ ಮಿತ್ರ - ಕನ್ನಡ ಆಪ್ತ ಸಹಾಯಕ</h3>
+                <span class="text-[10px] text-emerald-600 font-semibold flex items-center space-x-1">
+                  <span class="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-ping"></span>
+                  <span>ಸಕ್ರಿಯವಾಗಿದೆ • ಸದಾ ಸಿದ್ಧ (Always Active)</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- Voice TTS Button -->
+            <button id="listenAudioBtn" class="px-3 py-1.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-300 rounded-lg text-xs font-bold transition flex items-center space-x-1">
+              <span>🔊 ಧ್ವನಿಯಲ್ಲಿ ಆಲಿಸಿ (Audio Guide)</span>
+            </button>
+          </div>
+
+          <!-- Chat messages area -->
+          <div id="supportChatMessages" class="flex-1 overflow-y-auto pr-2 space-y-3"></div>
+
+          <!-- Quick FAQ Questions Chips -->
+          <div class="pt-3 border-t border-gray-100">
+            <p class="text-[11px] font-bold text-gray-500 mb-2" data-i18n="quickQuestions">ಜನಪ್ರಿಯ ಪ್ರಶ್ನೆಗಳು (ಕ್ಲಿಕ್ ಮಾಡಿ):</p>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button onclick="window.KannadaSupport.askQuickQuestion('ಮಾರಾಟ ಹೆಚ್ಚಿಸುವುದು ಹೇಗೆ?')" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-full transition text-[11px] font-medium">
+                💡 ಮಾರಾಟ ಹೆಚ್ಚಿಸುವುದು ಹೇಗೆ?
+              </button>
+              <button onclick="window.KannadaSupport.askQuickQuestion('ಹೊಸ ಉತ್ಪನ್ನವನ್ನು ಹೇಗೆ ಸೇರಿಸುವುದು?')" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-full transition text-[11px] font-medium">
+                📦 ಉತ್ಪನ್ನ ಸೇರಿಸುವುದು ಹೇಗೆ?
+              </button>
+              <button onclick="window.KannadaSupport.askQuickQuestion('ವಾಟ್ಸಾಪ್‌ನಲ್ಲಿ ಕೊಡುಗೆ ಹಂಚಿಕೊಳ್ಳುವುದು ಹೇಗೆ?')" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-full transition text-[11px] font-medium">
+                📱 ವಾಟ್ಸಾಪ್ ಪ್ರಚಾರ ಹೇಗೆ?
+              </button>
+              <button onclick="window.KannadaSupport.askQuickQuestion('ಸಣ್ಣ ವ್ಯಾಪಾರಗಳಿಗೆ ಜಿಎಸ್‌ಟಿ / ಉದ್ಯಮ್ ನೋಂದಣಿ ಅಗತ್ಯವೇ?')" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-full transition text-[11px] font-medium">
+                📜 ಜಿಎಸ್‌ಟಿ / ಉದ್ಯಮ್ ನೋಂದಣಿ
+              </button>
+              <button onclick="window.KannadaSupport.askQuickQuestion('ಆನ್‌ಲೈನ್ ಪಾವತಿ (UPI QR ಕೋಡ್) ಹೇಗೆ ಸಿದ್ಧಪಡಿಸುವುದು?')" class="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-full transition text-[11px] font-medium">
+                💳 UPI QR ಪಾವತಿ ಹೇಗೆ?
+              </button>
+            </div>
+          </div>
+
+          <!-- Query Input -->
+          <div class="mt-3 flex items-center space-x-2">
+            <input 
+              type="text" 
+              id="supportQueryInput" 
+              data-i18n-placeholder="askBotPlaceholder"
+              placeholder="ನಿಮ್ಮ ಪ್ರಶ್ನೆಯನ್ನು ಇಲ್ಲಿ ಟೈಪ್ ಮಾಡಿ..." 
+              class="flex-1 px-4 py-2.5 bg-gray-50 border border-gray-300 rounded-xl text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white"
+            />
+            <button 
+              id="sendSupportQueryBtn" 
+              class="px-5 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-xs flex items-center space-x-1 shrink-0"
+            >
+              <i data-lucide="send" class="w-4 h-4"></i>
+              <span data-i18n="sendQuery">ಕೇಳಿ</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Right 4 cols: Helpline card & Support Ticket Form -->
+        <div class="lg:col-span-4 space-y-5">
+          
+          <!-- Helpline Contact Card -->
+          <div class="bg-gradient-to-br from-amber-50 via-white to-orange-50 p-5 rounded-2xl border border-amber-200 shadow-2xs">
+            <div class="flex items-center space-x-2 text-amber-900 font-bold text-sm mb-2">
+              <i data-lucide="phone-call" class="w-4 h-4 text-amber-700"></i>
+              <span data-i18n="callHelplineTitle">ಕರ್ನಾಟಕ ವ್ಯಾಪಾರಿ ಸಹಾಯವಾಣಿ</span>
+            </div>
+            <div class="text-lg font-black text-amber-950 font-mono tracking-wide" data-i18n="helplineNumber">
+              1800-425-VYAPAR
+            </div>
+            <p class="text-[11px] text-gray-500 mt-1" data-i18n="helplineHours">
+              ಸೋಮವಾರ - ಶನಿವಾರ, ಬೆಳಿಗ್ಗೆ 9:00 ರಿಂದ ಸಂಜೆ 7:00 ರವರೆಗೆ
+            </p>
+
+            <a 
+              href="https://wa.me/919845012345?text=Hello! I need Kannada vendor support for my small business." 
+              target="_blank" 
+              class="mt-4 w-full py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold flex items-center justify-center space-x-1.5 transition shadow-xs"
+            >
+              <i data-lucide="message-circle" class="w-4 h-4"></i>
+              <span data-i18n="whatsappHelplineBtn">ವಾಟ್ಸಾಪ್ ಸಹಾಯವಾಣಿ ಚಾಟ್</span>
+            </a>
+          </div>
+
+          <!-- Ticket Submission Form -->
+          <div class="bg-white p-5 rounded-2xl border border-gray-200 shadow-2xs">
+            <h4 class="font-bold text-gray-900 text-sm mb-3" data-i18n="submitTicketTitle">ಸಹಾಯ ವಿನಂತಿ / ಟಿಕೆಟ್ ಸಲ್ಲಿಸಿ</h4>
+            
+            <form id="supportTicketForm" class="space-y-3">
+              <div>
+                <label class="block text-[11px] font-bold text-gray-700 mb-1" data-i18n="ticketSubject">ವಿಷಯ (Subject)</label>
+                <input type="text" id="ticketSubjectInput" placeholder="e.g. ದಸರಾ ಕೂಪನ್ ರಚಿಸಲು ಸಹಾಯ ಬೇಕು" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none" required>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-gray-700 mb-1" data-i18n="ticketDesc">ನಿಮ್ಮ ಸಮಸ್ಯೆಯ ವಿವರ (Description)</label>
+                <textarea id="ticketDescInput" rows="3" placeholder="ನಿಮ್ಮ ಪ್ರಶ್ನೆ ಅಥವಾ ಸಮಸ್ಯೆಯನ್ನು ಬರೆಯಿರಿ..." class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none" required></textarea>
+              </div>
+              <button type="submit" class="w-full py-2 bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold rounded-lg transition" data-i18n="submitTicketBtn">
+                ಟಿಕೆಟ್ ಸಲ್ಲಿಸಿ (Submit Ticket)
+              </button>
+            </form>
+          </div>
+
+          <!-- Active Tickets List -->
+          <div>
+            <h5 class="text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">ನನ್ನ ಟಿಕೆಟ್‌ಗಳು (My Tickets)</h5>
+            <div id="supportTicketsList" class="space-y-2"></div>
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- FOOTER -->
+  <footer class="bg-white border-t border-gray-200 py-6 mt-12 text-center text-xs text-gray-500">
+    <div class="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3">
+      <div class="flex items-center space-x-2">
+        <span class="font-bold text-amber-900">ವ್ಯಾಪಾರ ಮಿತ್ರ • Vyapar Mitra</span>
+        <span>— ಕರ್ನಾಟಕದ ಸಣ್ಣ ಉದ್ಯಮಿಗಳ ಹೆಮ್ಮೆಯ ವೇದಿಕೆ</span>
+      </div>
+      <div class="text-gray-400">
+        Empowering Karnataka MSMEs with Digital Sales, WhatsApp Promotions & Bilingual Kannada Support
+      </div>
+    </div>
+  </footer>
+
+  <!-- ================= MODALS ================= -->
+
+  <!-- 1. AUTH MODAL (Login & Register) -->
+  <div id="authModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-amber-200 overflow-hidden animate-fadeIn">
+      
+      <!-- Top banner in modal -->
+      <div class="bg-gradient-to-r from-amber-600 to-orange-600 p-6 text-white text-center">
+        <div class="w-12 h-12 rounded-2xl bg-white/20 mx-auto flex items-center justify-center font-bold text-2xl mb-2">
+          ವ್ಯ
+        </div>
+        <h3 class="text-xl font-black" data-i18n="vendorLoginTitle">ವ್ಯಾಪಾರಿ ಲಾಗಿನ್</h3>
+        <p class="text-xs text-amber-100 mt-1" data-i18n="vendorLoginSub">ನಿಮ್ಮ ವ್ಯಾಪಾರ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್ ಮತ್ತು ಮಾರಾಟ ವಿವರಗಳನ್ನು ವೀಕ್ಷಿಸಿ</p>
+      </div>
+
+      <!-- LOGIN SECTION -->
+      <div id="authLoginSection" class="p-6 space-y-4">
+        <form id="loginForm" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="userId">ಬಳಕೆದಾರರ ಐಡಿ (User ID)</label>
+            <input 
+              type="text" 
+              id="loginUserId" 
+              placeholder="e.g. mysore_silks" 
+              class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" 
+              required
+            />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="password">ಪಾಸ್‌ವರ್ಡ್ (Password)</label>
+            <input 
+              type="password" 
+              id="loginPassword" 
+              placeholder="Enter password" 
+              class="w-full px-3.5 py-2.5 border border-gray-300 rounded-xl text-xs sm:text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" 
+              required
+            />
+          </div>
+          <button type="submit" class="w-full py-3 bg-amber-600 hover:bg-amber-700 text-white font-bold text-sm rounded-xl transition shadow-md" data-i18n="signInBtn">
+            ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗೆ ಪ್ರವೇಶಿಸಿ (Sign In)
+          </button>
+        </form>
+
+        <!-- Quick Demo Accounts -->
+        <div class="pt-3 border-t border-gray-100">
+          <p class="text-[11px] font-bold text-gray-500 mb-2" data-i18n="quickDemoLogins">ಡೆಮೋ ಖಾತೆಗಳು (ತ್ವರಿತವಾಗಿ ಲಾಗಿನ್ ಆಗಲು ಕ್ಲಿಕ್ ಮಾಡಿ):</p>
+          <div class="space-y-1.5 text-xs">
+            <button onclick="window.Auth.quickLogin('mysore_silks', 'password123')" class="w-full p-2 bg-amber-50/70 hover:bg-amber-100/70 border border-amber-200 rounded-xl text-left flex items-center justify-between text-amber-950 font-medium">
+              <span>👘 <strong>mysore_silks</strong> (ಮೈಸೂರು ಸಿಲ್ಕ್ಸ್)</span>
+              <span class="text-[10px] text-amber-700">ಪಾಸ್‌ವರ್ಡ್: password123</span>
+            </button>
+            <button onclick="window.Auth.quickLogin('malnad_spices', 'password123')" class="w-full p-2 bg-amber-50/70 hover:bg-amber-100/70 border border-amber-200 rounded-xl text-left flex items-center justify-between text-amber-950 font-medium">
+              <span>☕ <strong>malnad_spices</strong> (ಮಲೆನಾಡು ಕಾಫಿ)</span>
+              <span class="text-[10px] text-amber-700">ಪಾಸ್‌ವರ್ಡ್: password123</span>
+            </button>
+            <button onclick="window.Auth.quickLogin('udupi_sweets', 'password123')" class="w-full p-2 bg-amber-50/70 hover:bg-amber-100/70 border border-amber-200 rounded-xl text-left flex items-center justify-between text-amber-950 font-medium">
+              <span>🍯 <strong>udupi_sweets</strong> (ಉಡುಪಿ ಖಾದ್ಯಗಳು)</span>
+              <span class="text-[10px] text-amber-700">ಪಾಸ್‌ವರ್ಡ್: password123</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Register Switch -->
+        <div class="pt-2 text-center text-xs text-gray-600">
+          <span data-i18n="needAccount">ನೀವು ಹೊಸ ಸಣ್ಣ ವ್ಯಾಪಾರಸ್ಥರೆ?</span>
+          <button onclick="window.Auth.showAuthModal(true)" class="font-bold text-amber-700 hover:text-amber-900 ml-1 underline" data-i18n="registerNow">
+            ನಿಮ್ಮ ವ್ಯಾಪಾರವನ್ನು ನೋಂದಾಯಿಸಿ
+          </button>
+        </div>
+      </div>
+
+      <!-- REGISTER SECTION -->
+      <div id="authRegisterSection" class="hidden p-6 space-y-3 max-h-[80vh] overflow-y-auto">
+        <h4 class="text-sm font-bold text-gray-900 border-b pb-2" data-i18n="register">ಹೊಸ ವ್ಯಾಪಾರಿ ನೋಂದಣಿ</h4>
+        <form id="registerForm" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-0.5" data-i18n="regBusinessName">ಅಂಗಡಿ ಹೆಸರು (Shop Name in English)</label>
+            <input type="text" id="regBusinessName" placeholder="e.g. Koppala Handicrafts" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs" required>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-0.5">ಅಂಗಡಿ ಹೆಸರು (ಕನ್ನಡದಲ್ಲಿ)</label>
+            <input type="text" id="regBusinessNameKn" placeholder="ಉದಾ: ಕೊಪ್ಪಳ ಕರಕುಶಲ ಮಳಿಗೆ" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs">
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-0.5" data-i18n="regOwnerName">ಮಾಲೀಕರ ಹೆಸರು</label>
+              <input type="text" id="regOwnerName" placeholder="Name" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs" required>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-0.5" data-i18n="regCity">ಊರು / ನಗರ</label>
+              <input type="text" id="regCity" placeholder="City" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs" required>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-0.5" data-i18n="userId">User ID</label>
+              <input type="text" id="regUserId" placeholder="koppala_crafts" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs" required>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-0.5" data-i18n="password">Password</label>
+              <input type="password" id="regPassword" placeholder="Secret password" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs" required>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-0.5" data-i18n="regPhone">ವಾಟ್ಸಾಪ್ ಸಂಖ್ಯೆ</label>
+            <input type="tel" id="regPhone" placeholder="+91 9876543210" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs" required>
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-0.5">ವರ್ಗ (Category)</label>
+              <input type="text" id="regCategory" placeholder="e.g. Handicrafts" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs">
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-gray-700 mb-0.5">ವರ್ಗ (ಕನ್ನಡದಲ್ಲಿ)</label>
+              <input type="text" id="regCategoryKn" placeholder="ಕರಕುಶಲ ವಸ್ತುಗಳು" class="w-full px-3 py-2 border border-gray-300 rounded-lg text-xs">
+            </div>
+          </div>
+          <button type="submit" class="w-full py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm rounded-xl transition shadow-xs" data-i18n="createAccountBtn">
+            ಹೊಸ ಖಾತೆ ರಚಿಸಿ (Create Vendor Account)
+          </button>
+        </form>
+
+        <div class="pt-2 text-center text-xs text-gray-600">
+          <span data-i18n="alreadyHaveAccount">ಈಗಾಗಲೇ ಖಾತೆ ಹೊಂದಿದ್ದೀರಾ?</span>
+          <button onclick="window.Auth.showAuthModal(false)" class="font-bold text-amber-700 hover:text-amber-900 ml-1 underline" data-i18n="signInHere">
+            ಇಲ್ಲಿ ಲಾಗಿನ್ ಆಗಿ
+          </button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- 2. ADD / EDIT PRODUCT MODAL -->
+  <div id="productModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-gray-200 overflow-hidden animate-fadeIn max-h-[90vh] flex flex-col">
+      <div class="p-5 bg-amber-600 text-white flex items-center justify-between">
+        <h3 id="productModalTitle" class="font-bold text-base" data-i18n="addProductBtn">+ ಹೊಸ ಉತ್ಪನ್ನ ಸೇರಿಸಿ</h3>
+        <button onclick="window.Products.closeProductModal()" class="text-white/80 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="productForm" class="p-6 space-y-3 overflow-y-auto flex-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="productNameEn">ಉತ್ಪನ್ನದ ಹೆಸರು (English)</label>
+            <input type="text" id="prodTitleEn" placeholder="e.g. Mysore Sandalwood Carving" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none" required>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="productNameKn">ಉತ್ಪನ್ನದ ಹೆಸರು (ಕನ್ನಡ)</label>
+            <input type="text" id="prodTitleKn" placeholder="ಉದಾ: ಮೈಸೂರು ಗಂಧದ ಕೆತ್ತನೆ" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none" required>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">ವರ್ಗ (English)</label>
+            <input type="text" id="prodCategory" placeholder="e.g. Handicrafts" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">ವರ್ಗ (ಕನ್ನಡ)</label>
+            <input type="text" id="prodCategoryKn" placeholder="ಕರಕುಶಲ ವಸ್ತುಗಳು" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="productPrice">ಮಾರಾಟ ಬೆಲೆ (₹ Selling Price)</label>
+            <input type="number" id="prodPrice" placeholder="1200" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none" required>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="productMrp">ಮೂಲ ಬೆಲೆ (₹ MRP)</label>
+            <input type="number" id="prodMrp" placeholder="1500" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none">
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="productStock">ದಾಸ್ತಾನು ಸಂಖ್ಯೆ (Stock Qty)</label>
+            <input type="number" id="prodStock" placeholder="25" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none" required>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="productSku">ಕೋಡ್ (SKU)</label>
+            <input type="text" id="prodSku" placeholder="SND-01" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="productImage">ಉತ್ಪನ್ನದ ಫೋಟೋ ಲಿಂಕ್ (Image URL)</label>
+          <input type="url" id="prodImage" placeholder="https://images.unsplash.com/..." class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none">
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="productDescKn">ವಿವರಣೆ (ಕನ್ನಡ)</label>
+          <textarea id="prodDescKn" rows="2" placeholder="ಉತ್ಪನ್ನದ ಗುಣಮಟ್ಟ ಮತ್ತು ಉಪಯೋಗದ ವಿವರ..." class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="productDescEn">Description (English)</label>
+          <textarea id="prodDescEn" rows="2" placeholder="Details about this authentic product..." class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-gray-100 flex justify-end space-x-2">
+          <button type="button" onclick="window.Products.closeProductModal()" class="px-4 py-2 border border-gray-300 rounded-xl text-xs font-semibold text-gray-700" data-i18n="cancel">
+            ರದ್ದುಮಾಡಿ
+          </button>
+          <button type="submit" class="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-xs" data-i18n="saveProduct">
+            ಉತ್ಪನ್ನ ಉಳಿಸಿ (Save)
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3. CREATE PROMOTION MODAL -->
+  <div id="promotionModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-gray-200 overflow-hidden animate-fadeIn">
+      <div class="p-5 bg-gradient-to-r from-amber-600 to-orange-600 text-white flex items-center justify-between">
+        <h3 class="font-bold text-base" data-i18n="createPromoBtn">+ ಹೊಸ ರಿಯಾಯಿತಿ ಪ್ರಚಾರ ರಚಿಸಿ</h3>
+        <button onclick="window.Promotions.closePromoModal()" class="text-white/80 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="promotionForm" class="p-6 space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">ಪ್ರಚಾರದ ಹೆಸರು (ಕನ್ನಡ)</label>
+          <input type="text" id="promoTitleKn" placeholder="ಉದಾ: ದೀಪಾವಳಿ ಧಮಾಕ 2026" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none" required>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Campaign Title (English)</label>
+          <input type="text" id="promoTitleEn" placeholder="e.g. Deepavali Mega Sale" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="promoCode">ಕೂಪನ್ ಕೋಡ್</label>
+            <input type="text" id="promoCodeInput" placeholder="DEEPA20" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs font-mono font-bold uppercase focus:ring-2 focus:ring-amber-500 focus:outline-none" required>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">ರಿಯಾಯಿತಿ ವಿಧಾನ</label>
+            <select id="promoDiscountType" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none">
+              <option value="percentage">% Percentage Off</option>
+              <option value="flat">₹ Flat Discount</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1">ರಿಯಾಯಿತಿ ಮೊತ್ತ / %</label>
+            <input type="number" id="promoDiscountValue" placeholder="20" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none" required>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-gray-700 mb-1" data-i18n="validity">ಕೊನೆಯ ದಿನಾಂಕ</label>
+            <input type="date" id="promoValidUntil" class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none" required>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">ವಿವರಣೆ (ಕನ್ನಡ)</label>
+          <textarea id="promoDescKn" rows="2" placeholder="ಈ ಹಬ್ಬಕ್ಕೆ ಎಲ್ಲಾ ಉತ್ಪನ್ನಗಳ ಮೇಲೆ 20% ರಿಯಾಯಿತಿ..." class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-gray-700 mb-1">Description (English)</label>
+          <textarea id="promoDescEn" rows="2" placeholder="Special festive offer for loyal customers..." class="w-full px-3 py-2 border border-gray-300 rounded-xl text-xs focus:ring-2 focus:ring-amber-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="pt-3 border-t border-gray-100 flex justify-end space-x-2">
+          <button type="button" onclick="window.Promotions.closePromoModal()" class="px-4 py-2 border border-gray-300 rounded-xl text-xs font-semibold text-gray-700" data-i18n="cancel">
+            ರದ್ದುಮಾಡಿ
+          </button>
+          <button type="submit" class="px-5 py-2 bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs font-bold shadow-xs">
+            ಪ್ರಚಾರ ಆರಂಭಿಸಿ (Launch Campaign)
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 4. CUSTOMER STOREFRONT PREVIEW MODAL -->
+  <div id="storefrontModal" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-slate-50 rounded-3xl max-w-2xl w-full shadow-2xl border border-gray-300 overflow-hidden animate-fadeIn max-h-[88vh] flex flex-col">
+      <div class="p-4 bg-slate-900 text-white flex items-center justify-between">
+        <span class="text-xs font-semibold text-amber-400">🛍️ Customer Storefront Live View (ಗ್ರಾಹಕರಿಗೆ ಹೀಗೆ ಕಾಣುತ್ತದೆ)</span>
+        <button onclick="window.Auth.closeStorefrontModal()" class="text-white/80 hover:text-white">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="p-6 overflow-y-auto space-y-4">
+        <!-- Store banner preview -->
+        <div class="bg-white p-5 rounded-2xl border border-gray-200 text-center shadow-xs">
+          <h2 id="sfStoreTitle" class="text-xl font-black text-gray-900"></h2>
+          <p id="sfStoreTagline" class="text-xs text-amber-800 font-semibold mt-1"></p>
+          <div class="mt-2 text-[11px] text-gray-500 flex items-center justify-center space-x-3">
+            <span id="sfStoreAddress"></span>
+            <span>•</span>
+            <span id="sfStorePhone" class="font-bold text-emerald-700"></span>
+          </div>
+        </div>
+
+        <div>
+          <h4 class="text-xs font-bold text-gray-700 uppercase tracking-wider mb-2">ಲಭ್ಯವಿರುವ ಉತ್ಪನ್ನಗಳು (Available Products)</h4>
+          <div id="sfProductsGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION CONTAINER -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col space-y-2 pointer-events-none"></div>
+
+  <!-- APPLICATION SCRIPTS (Loaded in exact logical order) -->
+  <script src="js/seedData.js"></script>
+  <script src="js/i18n.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/products.js"></script>
+  <script src="js/promotions.js"></script>
+  <script src="js/kannadaSupport.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

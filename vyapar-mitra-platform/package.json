@@ -1,0 +1,19 @@
+{
+  "name": "vyapar-mitra-platform",
+  "version": "1.0.0",
+  "description": "Small Business Sales Promotion, Analytics & Bilingual Kannada Support Platform",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve -l 3000 .",
+    "dev": "npx serve -l 3000 ."
+  },
+  "keywords": [
+    "kannada",
+    "small-business",
+    "vendor-portal",
+    "whatsapp-marketing",
+    "analytics"
+  ],
+  "author": "Vyapar Mitra Team",
+  "license": "MIT"
+}
